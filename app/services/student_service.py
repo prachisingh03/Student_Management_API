@@ -1,5 +1,6 @@
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
+from sqlalchemy import asc, desc
 
 from app.models.student import Student
 
@@ -101,4 +102,47 @@ def search_students(db: Session, name: str):
     ).all()
 
     return students
-    
+
+def get_students_with_pagination(
+    db: Session,
+    page: int,
+    limit: int
+):
+
+    offset = (page - 1) * limit
+
+    total_students = db.query(Student).count()
+
+    students = (
+        db.query(Student)
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+
+    total_pages = (total_students + limit - 1) // limit
+
+    return {
+        "page": page,
+        "limit": limit,
+        "total_students": total_students,
+        "total_pages": total_pages,
+        "data": students
+    }
+
+def sort_students(
+    db: Session,
+    order: str
+):
+
+    if order.lower() == "desc":
+        students = db.query(Student).order_by(
+            desc(Student.name)
+        ).all()
+
+    else:
+        students = db.query(Student).order_by(
+            asc(Student.name)
+        ).all()
+
+    return students

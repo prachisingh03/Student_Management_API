@@ -1,12 +1,29 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 
 
 class StudentCreate(BaseModel):
-    name: str
+    name: str = Field(
+        min_length=3,
+        max_length=50
+    )
+
     email: EmailStr
-    age: int
-    course: str
-    phone: str
+
+    age: int = Field(
+        ge=18,
+        le=100
+    )
+
+    course: str = Field(
+        min_length=2,
+        max_length=50
+    )
+
+    phone: str = Field(
+        min_length=10,
+        max_length=10,
+        pattern=r"^[0-9]{10}$"
+    )
 
 
 class StudentResponse(StudentCreate):
@@ -14,3 +31,11 @@ class StudentResponse(StudentCreate):
 
     class Config:
         from_attributes = True
+
+
+class PaginationResponse(BaseModel):
+    page: int
+    limit: int
+    total_students: int
+    total_pages: int
+    data: list[StudentResponse]
